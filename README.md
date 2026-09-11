@@ -48,17 +48,20 @@ signature is called an overreach. `tests/test_core.py` pins both roof cases.
 
 ## Install
 
-**Blender 4.2 and newer** (extension):
+**Prebuilt download:**
+[texel_tester-1.0.0.zip](https://github.com/joshuaopel/sticky/raw/refs/heads/claude/texel-tester-blender-plugin-1x7m6n/dist/texel_tester-1.0.0.zip)
 
-```
-python3 tools/build_addon.py
-```
+Or build it yourself from source with `python3 tools/build_addon.py`.
 
-Then in Blender: Edit > Preferences > Get Extensions > Install from Disk, and
-pick `dist/texel_tester-1.0.0.zip`.
+**Blender 4.2 and newer** (extension): Edit > Preferences > Get Extensions >
+Install from Disk, and pick the zip.
 
-**Blender 3.6 to 4.1** (legacy add-on): build the same zip, then Edit >
-Preferences > Add-ons > Install, and enable "UV: Texel Tester".
+**Blender 3.6 to 4.1** (legacy add-on): Edit > Preferences > Add-ons > Install,
+pick the zip, then enable "UV: Texel Tester".
+
+Either way, install the zip as downloaded. Do not unzip it first, and do not use
+GitHub's "Download ZIP" button on the repository, which wraps the package in an
+extra folder that Blender will not accept.
 
 The panels appear in the sidebar (`N`) of both the 3D viewport and the UV
 editor, under the **Texel Tester** tab.

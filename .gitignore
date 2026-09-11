@@ -1,5 +1,9 @@
 __pycache__/
 *.py[cod]
-dist/
+# dist/* rather than dist/, so the negation below can still match: git does not
+# descend into an excluded directory.
+dist/*
+# Keep the packaged add-on tracked so it can be downloaded straight from GitHub.
+!dist/texel_tester-*.zip
 *.blend1
 .DS_Store
