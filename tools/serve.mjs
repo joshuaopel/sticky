@@ -2,7 +2,7 @@
  * Zero-dependency static file server for the demo. A server is required
  * because ES modules do not load over file://.
  *
- *   node tools/serve.mjs [--port 8000] [--open]
+ *   node tools/serve.mjs [--port 8000] [--open] [--path cube/]
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -15,6 +15,8 @@ const args = process.argv.slice(2);
 const portArg = args.indexOf('--port');
 const port = Number(portArg >= 0 ? args[portArg + 1] : process.env.PORT || 8000);
 const shouldOpen = args.includes('--open');
+const pathArg = args.indexOf('--path');
+const openPath = pathArg >= 0 ? args[pathArg + 1].replace(/^\/+/, '') : '';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -42,6 +44,11 @@ const server = createServer(async (req, res) => {
     }
 
     const info = await stat(target);
+    // A directory without its trailing slash would break relative URLs.
+    if (info.isDirectory() && !url.pathname.endsWith('/')) {
+      res.writeHead(301, { location: `${url.pathname}/${url.search}` }).end();
+      return;
+    }
     const file = info.isDirectory() ? join(target, 'index.html') : target;
     const body = await readFile(file);
     res.writeHead(200, {
@@ -55,8 +62,8 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, () => {
-  const url = `http://localhost:${port}/`;
-  console.log(`STICKY is served at ${url}`);
+  const url = `http://localhost:${port}/${openPath}`;
+  console.log(`serving at ${url}`);
   console.log('press Ctrl+C to stop');
   if (!shouldOpen) return;
   const [command, commandArgs] =

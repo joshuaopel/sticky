@@ -227,3 +227,93 @@ sticky.puddles.seed(40)        // litter the level with goo
 sticky.paused = true           // freeze physics, keep rendering
 sticky.step(60)                // advance 60 fixed frames by hand
 ```
+
+---
+
+# SLIME CUBE — `cube/`
+
+A second, separate demo in the same repo: a procedural 3D adventure where you
+are a cube of jello hopping along a chain of floating islands, squashing flat
+and stretching tall to squeeze through whatever is in the way.
+
+**Run it:** double-click **`run-cube.bat`** on Windows, or `npm run cube`
+anywhere (same zero-dependency server, opened at `/cube/`). On GitHub Pages it
+lives at `https://<user>.github.io/sticky/cube/`.
+
+| input | action |
+| --- | --- |
+| `W A S D` | slide (camera-relative) |
+| `Space` | jump |
+| `Q` / right mouse (hold) | squash **flat** — slip under low walls, tunnels and crushers |
+| `E` / left mouse (hold) | stretch **tall** — fit through slits and between bars |
+| `R` | back to the last checkpoint |
+| `N` | skip to the next level |
+
+Touch: left thumb slides, drag the right side to look, hold **FLAT** / **TALL**.
+
+Every world comes from a seed in the URL (`?seed=123&level=2`), so a link is a
+level. Reach the portal and the next level is generated, longer than the last.
+
+### How it works
+
+- **Procedural levels** (`cube/src/level.js`) — pure data, no three.js. A
+  path of 10 m tiles, each built in its own frame and rotated by multiples of
+  90°, so every collider stays axis-aligned. The path only heads north, west or
+  east and a lateral run must return north before turning again, so it cannot
+  cross itself. Level 1 always teaches *flat* then *tall*; after that tiles are
+  a weighted shuffle of gaps, steps, drops, low gates, slit gates, bar fields,
+  tunnels, crushers, narrow bridges, moving platforms and flat-then-tall
+  combos. Opening sizes are derived from the slime's three shapes, so each gate
+  admits exactly the shape it was built for (asserted in the tests).
+- **Jello physics** (`cube/src/slime.js`) — a 5×5×5 lattice of Verlet
+  particles. Each one springs toward a goal: its rest offset, scaled by the
+  current shape and turned by the heading, around the actual centre of mass.
+  Springs centred on the real centre of mass are internal, and damping acts
+  only on motion *relative* to it, so the body keeps its momentum and wobbles
+  freely after every bump. Soft lattice edges spread dents; per-particle box
+  contacts with friction and moving-box carry give the squash. The three shapes
+  (cube 1×1×1, flat 1.62×0.38×1.62, tall 0.63×2.5×0.63) all have volume 1 and
+  blend smoothly, plus a little hop while sliding. 0.16 ms per step.
+- **The skin** (`cube/src/slime-view.js`) — a rounded cube bound to the lattice
+  with trilinear weights (free-form deformation), extrapolated one particle
+  radius outward so it touches the floor where the particles do. Eyes and
+  drifting bubbles are bound the same way, so they ride every wobble; idle for
+  a second and the slime turns to look at you.
+- **Caustics** (`cube/src/materials.js`) — two kinds. *Inside* the slime: a
+  caustic web (the zero set of a domain-warped sum of sines) pinned to the
+  jello's rest coordinates so it squashes with the body, plus two more layers
+  sampled deeper along the view ray for parallax depth. *Under* it: the world
+  shader traces from each surface point toward the sun through the slime's
+  bounding box; the path length filters direct light by Beer–Lambert (so the
+  shadow is green, not grey) and focuses some of it back into crawling bright
+  lines. Only direct light is touched, so anything already in shadow stays dark.
+- **Slime trails** (`cube/src/trails.js`) — a top-down map over the level:
+  red is freshness, green is the height it was laid at, so a trail on the floor
+  does not appear on a ledge above. Ground contacts are stamped in with MAX
+  blending; a ping-pong fade pass dries them over ~40 s (8-bit targets, so no
+  float-texture extension is needed). The world shader darkens and tints the
+  albedo, drops roughness to wet gloss and bends the normal along the trail's
+  gradient so it reads as raised goo. Hard landings fling droplets that land as
+  little jello beads and leave their own spots.
+- **Stylized PBR** — stock `MeshStandardMaterial` / `MeshPhysicalMaterial`
+  with chunks swapped in, so GGX lighting, shadows and sky reflections are
+  untouched and the stylization lives in the inputs: painted noise albedo,
+  grass that caps every top face and drips a ragged fringe down the sides,
+  painterly strata, low-poly flat-shaded decor, a sky-built environment map,
+  ACES tone mapping and a restrained bloom. The slime is a transmissive,
+  clear-coated, iridescent physical material with attenuation. The whole static
+  level is one draw call (colours in vertex attributes).
+
+As in STICKY, the renderer sheds resolution, then bloom, then slime refraction,
+then shadows only if frames come in slow. `window.slime` is exposed for poking:
+
+```js
+slime.cube.stiffness = 150      // wobblier jello
+slime.cube.wobbleDamping = 1.5  // and it wobbles for longer
+slime.load(1234, 3)             // seed 1234, level 3
+```
+
+`npm test` runs both demos' headless checks; `npm run test:cube` just this one
+(generator determinism and overlap, settle, slide, wobble, volume, which shapes
+fit which gates, jump height, piston squash, and a scripted run through the
+tutorial).

@@ -6,8 +6,10 @@
   "description": "Third-person sticky goo blob demo: pressurised soft-body physics and a slime-gun grapple.",
   "scripts": {
     "dev": "node tools/serve.mjs --open",
-    "test": "node test/sim.test.mjs",
-    "bench": "node test/bench.mjs"
+    "test": "node test/sim.test.mjs && node test/cube.test.mjs",
+    "bench": "node test/bench.mjs",
+    "test:cube": "node test/cube.test.mjs",
+    "cube": "node tools/serve.mjs --open --path cube/"
   },
   "devDependencies": {
     "three": "0.169.0"

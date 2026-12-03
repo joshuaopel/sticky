@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#7fb6e6" />
+<title>SLIME CUBE — a procedural jello adventure</title>
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="app"></canvas>
+
+<div id="hud">
+  <div id="hud-level">level 1</div>
+  <div class="gems"><i class="gem-icon"></i><span id="hud-gems">0 / 0</span></div>
+</div>
+
+<div id="shapes" aria-hidden="true">
+  <div data-shape="flat"><i></i><span>flat</span></div>
+  <div data-shape="cube" class="on"><i></i><span>cube</span></div>
+  <div data-shape="tall"><i></i><span>tall</span></div>
+</div>
+
+<div id="hint"></div>
+
+<div id="banner"><div id="banner-text"></div></div>
+
+<div id="stick" aria-hidden="true"><i id="stick-knob"></i></div>
+<div id="pad" aria-hidden="true">
+  <button id="btn-flat" class="pad-btn flat">FLAT</button>
+  <button id="btn-tall" class="pad-btn tall">TALL</button>
+  <button id="btn-jump" class="pad-btn big">JUMP</button>
+</div>
+<button id="btn-respawn" class="pad-btn corner">R</button>
+
+<div id="overlay">
+  <div class="card">
+    <h1>SLIME<span>CUBE</span></h1>
+    <p class="sub">You are a cube of jello on a string of floating islands. Squash flat, stretch tall, and squeeze through whatever is in the way.</p>
+    <ul class="desktop-only">
+      <li><b>WASD</b> slide &middot; <b>Space</b> jump &middot; mouse looks</li>
+      <li><b>Q</b> / right mouse &mdash; squash <em class="flat">flat</em> to slip under walls</li>
+      <li><b>E</b> / left mouse &mdash; stretch <em class="tall">tall</em> to fit through slits</li>
+      <li><b>R</b> back to checkpoint &middot; <b>N</b> skip level</li>
+    </ul>
+    <ul class="touch-only">
+      <li>left thumb slides &middot; drag right side to look</li>
+      <li>hold <em class="flat">FLAT</em> or <em class="tall">TALL</em> to change shape</li>
+    </ul>
+    <div class="buttons">
+      <button id="start">play</button>
+      <button id="reroll" class="ghost">new world</button>
+    </div>
+    <p class="tiny">every world is generated from a seed &middot; share the URL to share the level</p>
+  </div>
+</div>
+
+<div id="loadfail" hidden>
+  <div class="card"><h1>can't load three.js</h1><p class="sub">This demo pulls three.js from a CDN. Check your connection and reload.</p></div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+<script>
+  setTimeout(() => {
+    if (!window.__slimeBooted) {
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('loadfail').hidden = false;
+    }
+  }, 8000);
+</script>
+</body>
+</html>
